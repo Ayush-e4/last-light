@@ -28,7 +28,8 @@ export default defineConfig({
     },
     {
       // The API, on the Workers runtime with a local D1 database.
-      command: 'npm run worker:dev',
+      // OUTBOUND=off: the scheduled job must not call YouTube or Open-Meteo from tests.
+      command: 'npm run worker:dev -- --var OUTBOUND:off',
       url: 'http://127.0.0.1:8787/api/health',
       env: { WRANGLER_SEND_METRICS: 'false' },
       reuseExistingServer: !process.env.CI,

@@ -4,6 +4,7 @@ import { syncCatalogue } from './catalogue';
 import { parseOrigins } from './http';
 import { checkLiveness } from './liveness/check';
 import { route } from './router';
+import { refreshSkies } from './sky/refresh';
 import { youtubePages } from './youtube/source';
 
 export default {
@@ -18,7 +19,17 @@ export default {
 
   async scheduled(_controller, env) {
     await syncCatalogue(env.DB, CAMS);
-    const summary = await checkLiveness(env.DB, youtubePages(), Date.now());
-    console.log('liveness', JSON.stringify(summary));
+    if (env.OUTBOUND === 'off') return;
+    const now = Date.now();
+    // The two jobs are independent: one failing mustn't stop the other.
+    const [liveness, skies] = await Promise.allSettled([
+      checkLiveness(env.DB, youtubePages(), now),
+      refreshSkies(env.DB, now),
+    ]);
+    console.log(
+      'liveness',
+      liveness.status === 'fulfilled' ? JSON.stringify(liveness.value) : liveness.reason,
+    );
+    console.log('skies', skies.status === 'fulfilled' ? skies.value : skies.reason);
   },
 } satisfies ExportedHandler<Env>;
