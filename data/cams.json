@@ -1,0 +1,525 @@
+{
+  "$comment": "Live sunset cams. Each was live and embeddable when added; the backend re-checks them. Positions are approximate (about 1 km).",
+  "cams": [
+    {
+      "id": "waikiki",
+      "name": "Waikiki Beach",
+      "place": "Honolulu, Hawaii",
+      "country": "US",
+      "lat": 21.276,
+      "lon": -157.826,
+      "video": "YN_hKunSIg0",
+      "channel": "UC5lNakfSdpqXCW214H5sBgQ"
+    },
+    {
+      "id": "kaanapali",
+      "name": "Kaanapali Beach",
+      "place": "Maui, Hawaii",
+      "country": "US",
+      "lat": 20.927,
+      "lon": -156.695,
+      "video": "YXji6UQ0bwY",
+      "channel": "UC5lNakfSdpqXCW214H5sBgQ"
+    },
+    {
+      "id": "napili-bay",
+      "name": "Napili Bay",
+      "place": "Maui, Hawaii",
+      "country": "US",
+      "lat": 20.996,
+      "lon": -156.667,
+      "video": "EyBALr3Z2iw",
+      "channel": "UCaG0IHN1RMOZ4-U3wDXAkwA"
+    },
+    {
+      "id": "kailua-kona",
+      "name": "Kailua-Kona",
+      "place": "Big Island, Hawaii",
+      "country": "US",
+      "lat": 19.64,
+      "lon": -155.997,
+      "video": "zI3RHc2hTPs",
+      "channel": "UCcEbG_5-7DiV_sZLD8p_y5w"
+    },
+    {
+      "id": "tofino",
+      "name": "Cox Bay",
+      "place": "Tofino, British Columbia",
+      "country": "CA",
+      "lat": 49.101,
+      "lon": -125.876,
+      "video": "Tbt6_787CB8",
+      "channel": "UCh3WeKSQz23ahcYu045b1Pg"
+    },
+    {
+      "id": "white-rock",
+      "name": "White Rock Pier",
+      "place": "British Columbia",
+      "country": "CA",
+      "lat": 49.017,
+      "lon": -122.805,
+      "video": "4MK3E9EWDSY",
+      "channel": "UCTsHQhUTf0eE096IyjiVIwg"
+    },
+    {
+      "id": "pacifica",
+      "name": "Pacifica Pier",
+      "place": "California",
+      "country": "US",
+      "lat": 37.633,
+      "lon": -122.496,
+      "video": "3vqiXAw1Km4",
+      "channel": "UC029bcZGqxOsRkvWrZLhgKQ"
+    },
+    {
+      "id": "santa-monica",
+      "name": "Santa Monica Pier",
+      "place": "California",
+      "country": "US",
+      "lat": 34.009,
+      "lon": -118.497,
+      "video": "v97JpT3ZA0w",
+      "channel": "UCJRuk-FJ6dzX0MOpnd0UDCg"
+    },
+    {
+      "id": "venice-beach",
+      "name": "Venice Beach",
+      "place": "Los Angeles, California",
+      "country": "US",
+      "lat": 33.985,
+      "lon": -118.472,
+      "video": "EO_1LWqsCNE",
+      "channel": "UCegzBUd6-PYoO_v7gjJgufg"
+    },
+    {
+      "id": "huntington-beach",
+      "name": "Huntington Beach Pier",
+      "place": "California",
+      "country": "US",
+      "lat": 33.655,
+      "lon": -118.003,
+      "video": "mhQjsLBfOoY",
+      "channel": "UCqaosllyy3vU5eHadlDShpg"
+    },
+    {
+      "id": "oceanside",
+      "name": "Oceanside",
+      "place": "California",
+      "country": "US",
+      "lat": 33.195,
+      "lon": -117.381,
+      "video": "OYqo4dqYjh0",
+      "channel": "UC88QpAaX8sdqm1fWYSjzbSQ"
+    },
+    {
+      "id": "puerto-vallarta",
+      "name": "Los Muertos Pier",
+      "place": "Puerto Vallarta",
+      "country": "MX",
+      "lat": 20.6,
+      "lon": -105.238,
+      "video": "9P2yrNh0oJ4",
+      "channel": "UCF5PpfZcLSzdFaQY5LGcnAA"
+    },
+    {
+      "id": "lake-michigan",
+      "name": "North Beach Park",
+      "place": "Lake Michigan, Michigan",
+      "country": "US",
+      "lat": 43.081,
+      "lon": -86.23,
+      "video": "9DKPJMm3ug4",
+      "channel": "UCdBLVYYj9tA6YPmPOA9vXAg"
+    },
+    {
+      "id": "clearwater",
+      "name": "Clearwater Beach",
+      "place": "Florida",
+      "country": "US",
+      "lat": 27.978,
+      "lon": -82.829,
+      "video": "V7sUbjD_e3I",
+      "channel": "UCxvYxKbb_9mUNxuLpJQgu5A"
+    },
+    {
+      "id": "siesta-key",
+      "name": "Siesta Key",
+      "place": "Florida",
+      "country": "US",
+      "lat": 27.266,
+      "lon": -82.553,
+      "video": "NLhxcyzXQxM",
+      "channel": "UCgPDwePWls1uuZx0109bWzg"
+    },
+    {
+      "id": "fort-myers",
+      "name": "Fort Myers Beach",
+      "place": "Florida",
+      "country": "US",
+      "lat": 26.451,
+      "lon": -81.951,
+      "video": "2qd9j2CbIpg",
+      "channel": "UCeYgipfMsfisw0XxXVzbyOA"
+    },
+    {
+      "id": "key-west",
+      "name": "Key West Harbor",
+      "place": "Florida Keys",
+      "country": "US",
+      "lat": 24.561,
+      "lon": -81.806,
+      "video": "iHJbTrQSZys",
+      "channel": "UCG8-xn6zUbEqmqlnsvrD33Q"
+    },
+    {
+      "id": "lima",
+      "name": "Miraflores",
+      "place": "Lima",
+      "country": "PE",
+      "lat": -12.122,
+      "lon": -77.043,
+      "video": "98m2dk9vcoE",
+      "channel": "UCh3qB8rZ7gxtnquRFeBVRcg"
+    },
+    {
+      "id": "cape-may",
+      "name": "Cape May Cove",
+      "place": "New Jersey",
+      "country": "US",
+      "lat": 38.932,
+      "lon": -74.958,
+      "video": "gV2Lj_a-IoQ",
+      "channel": "UC-szBTOZqw5cvTbOtgwy7KA"
+    },
+    {
+      "id": "el-quisco",
+      "name": "El Quisco",
+      "place": "Valparaíso Region",
+      "country": "CL",
+      "lat": -33.397,
+      "lon": -71.698,
+      "video": "R_p1HUYLtFg",
+      "channel": "UCprCdxrg_u9E9hhc-MZDk5A"
+    },
+    {
+      "id": "valparaiso",
+      "name": "Valparaíso Bay",
+      "place": "Valparaíso",
+      "country": "CL",
+      "lat": -33.045,
+      "lon": -71.62,
+      "video": "5jPpMkg5daM",
+      "channel": "UCXaQjESu5cdF1CGH1aAA52Q"
+    },
+    {
+      "id": "aruba",
+      "name": "Eagle Beach",
+      "place": "Aruba",
+      "country": "AW",
+      "lat": 12.555,
+      "lon": -70.059,
+      "video": "_ZXMjk5K0_s",
+      "channel": "UCRjMuOBDCfSsCNIe2p0_tdg"
+    },
+    {
+      "id": "cruz-bay",
+      "name": "Cruz Bay",
+      "place": "St John, US Virgin Islands",
+      "country": "VI",
+      "lat": 18.331,
+      "lon": -64.795,
+      "video": "ZQ5OqjssArE",
+      "channel": "UCPSSgJVH-ppHUfmdHXm55rQ"
+    },
+    {
+      "id": "white-bay",
+      "name": "White Bay",
+      "place": "Jost Van Dyke, British Virgin Islands",
+      "country": "VG",
+      "lat": 18.444,
+      "lon": -64.762,
+      "video": "V_I168MM-ik",
+      "channel": "UC-CrxJnHPaM4tm2haTibUZA"
+    },
+    {
+      "id": "maho-beach",
+      "name": "Maho Beach",
+      "place": "Sint Maarten",
+      "country": "SX",
+      "lat": 18.04,
+      "lon": -63.119,
+      "video": "iSeH45R-8R0",
+      "channel": "UCRjMuOBDCfSsCNIe2p0_tdg"
+    },
+    {
+      "id": "gran-canaria",
+      "name": "Puerto Rico de Gran Canaria",
+      "place": "Canary Islands",
+      "country": "ES",
+      "lat": 27.784,
+      "lon": -15.712,
+      "video": "dOKfHHAkJhI",
+      "channel": "UCx8ILP7mQxM0nBv9bwTmTRQ"
+    },
+    {
+      "id": "caparica",
+      "name": "Costa da Caparica",
+      "place": "Almada, Portugal",
+      "country": "PT",
+      "lat": 38.64,
+      "lon": -9.239,
+      "video": "oDbKeeojgyk",
+      "channel": "UCHSNLuGE3aeMG1RaS4r6sFg"
+    },
+    {
+      "id": "nazare",
+      "name": "Nazaré",
+      "place": "Portugal",
+      "country": "PT",
+      "lat": 39.604,
+      "lon": -9.075,
+      "video": "_Gi8UC_HPKM",
+      "channel": "UCJRuk-FJ6dzX0MOpnd0UDCg"
+    },
+    {
+      "id": "polzeath",
+      "name": "Polzeath",
+      "place": "Cornwall",
+      "country": "GB",
+      "lat": 50.572,
+      "lon": -4.918,
+      "video": "diIR3SN_c6k",
+      "channel": "UCiizs91Obdveqoce7kSmImA"
+    },
+    {
+      "id": "cafe-del-mar",
+      "name": "Café del Mar",
+      "place": "Sant Antoni, Ibiza",
+      "country": "ES",
+      "lat": 38.982,
+      "lon": 1.3,
+      "video": "HP2PhJbLevY",
+      "channel": "UCha0QKR45iw7FCUQ3-1PnhQ"
+    },
+    {
+      "id": "port-andratx",
+      "name": "Port d'Andratx",
+      "place": "Mallorca",
+      "country": "ES",
+      "lat": 39.543,
+      "lon": 2.385,
+      "video": "in4jIifzfPk",
+      "channel": "UCH6yrzWLfdQUyA5wwYSVjHA"
+    },
+    {
+      "id": "camp-de-mar",
+      "name": "Camp de Mar",
+      "place": "Mallorca",
+      "country": "ES",
+      "lat": 39.538,
+      "lon": 2.422,
+      "video": "dmDXTcHZSf8",
+      "channel": "UCH6yrzWLfdQUyA5wwYSVjHA"
+    },
+    {
+      "id": "oostvoorne",
+      "name": "Oostvoorne",
+      "place": "South Holland",
+      "country": "NL",
+      "lat": 51.919,
+      "lon": 4.068,
+      "video": "YGuNCdksqc4",
+      "channel": "UC3Bo0LNAeN_g5U4NJQDnL-w"
+    },
+    {
+      "id": "vernazza",
+      "name": "Vernazza",
+      "place": "Cinque Terre",
+      "country": "IT",
+      "lat": 44.135,
+      "lon": 9.683,
+      "video": "nVOq7Szp4g4",
+      "channel": "UCsRATfTd6c2eYhuhfnxnNLg"
+    },
+    {
+      "id": "golden-bay",
+      "name": "Golden Bay",
+      "place": "Malta",
+      "country": "MT",
+      "lat": 35.934,
+      "lon": 14.344,
+      "video": "0I7QwiuBTaA",
+      "channel": "UCswyCUg2EN1MIz0vDTzLqug"
+    },
+    {
+      "id": "sea-point",
+      "name": "Sea Point",
+      "place": "Cape Town",
+      "country": "ZA",
+      "lat": -33.912,
+      "lon": 18.389,
+      "video": "4Zu64CmAjMo",
+      "channel": "UC9Ljd016Si9rv3KS-5CbpGg"
+    },
+    {
+      "id": "vlore",
+      "name": "Vlorë Bay",
+      "place": "Albania",
+      "country": "AL",
+      "lat": 40.45,
+      "lon": 19.484,
+      "video": "d-7vUxJ0Y9E",
+      "channel": "UCKPyvPeJcrT8vAiifUbay1Q"
+    },
+    {
+      "id": "arillas",
+      "name": "Arillas",
+      "place": "Corfu",
+      "country": "GR",
+      "lat": 39.75,
+      "lon": 19.648,
+      "video": "CcnlJI_UXyM",
+      "channel": "UCWoKJ5pXD_mxTEjJ5Q6bWSA"
+    },
+    {
+      "id": "muscat",
+      "name": "Yiti",
+      "place": "Muscat",
+      "country": "OM",
+      "lat": 23.52,
+      "lon": 58.66,
+      "video": "lgQ8-E3rJ_4",
+      "channel": "UCoNOTIVlPoinzoV71hCm-UA"
+    },
+    {
+      "id": "koh-samui",
+      "name": "Koh Samui West Coast",
+      "place": "Surat Thani",
+      "country": "TH",
+      "lat": 9.53,
+      "lon": 99.94,
+      "video": "HotJ1cED2MI",
+      "channel": "UC7j1FF6-gSU5Z-rHVPVuxgw"
+    },
+    {
+      "id": "koh-phangan",
+      "name": "Koh Phangan",
+      "place": "Surat Thani",
+      "country": "TH",
+      "lat": 9.77,
+      "lon": 99.968,
+      "video": "MW3fisTCXRQ",
+      "channel": "UCegzBUd6-PYoO_v7gjJgufg"
+    },
+    {
+      "id": "jimbaran",
+      "name": "Jimbaran Bay",
+      "place": "Bali",
+      "country": "ID",
+      "lat": -8.774,
+      "lon": 115.163,
+      "video": "L1duJDAqbJY",
+      "channel": "UCjc3XanPPTV1Ar1ec6ElXTg"
+    },
+    {
+      "id": "seoul",
+      "name": "Han River",
+      "place": "Seoul",
+      "country": "KR",
+      "lat": 37.53,
+      "lon": 126.93,
+      "video": "RVvYQghFCXk",
+      "channel": "UCQKQTgZJo3PlxA-9V1Z51XA"
+    },
+    {
+      "id": "senaga",
+      "name": "Senaga Island",
+      "place": "Okinawa",
+      "country": "JP",
+      "lat": 26.175,
+      "lon": 127.645,
+      "video": "3e_uPkJCTNo",
+      "channel": "UCCpZAU0b2vZv598fDBlTlqw"
+    },
+    {
+      "id": "bise",
+      "name": "Bise",
+      "place": "Motobu, Okinawa",
+      "country": "JP",
+      "lat": 26.703,
+      "lon": 127.879,
+      "video": "5ZIw5x5jnQg",
+      "channel": "UC-NuZ8QbpIIDK8ZhzsOyEpQ"
+    },
+    {
+      "id": "onna",
+      "name": "Kariyushi Beach",
+      "place": "Okinawa",
+      "country": "JP",
+      "lat": 26.54,
+      "lon": 127.93,
+      "video": "AhQErfreEOE",
+      "channel": "UCiVxzgxfn4OhuDygv5o5-mg"
+    },
+    {
+      "id": "niigata",
+      "name": "Sea of Japan",
+      "place": "Niigata",
+      "country": "JP",
+      "lat": 37.87,
+      "lon": 138.95,
+      "video": "KynRS2XSp5M",
+      "channel": "UC0tIwl3Ar4zRIuzsZi6QzYw"
+    },
+    {
+      "id": "tokyo",
+      "name": "Tokyo Bay",
+      "place": "Minato, Tokyo",
+      "country": "JP",
+      "lat": 35.66,
+      "lon": 139.77,
+      "video": "n8EzBzyGV5Q",
+      "channel": "UCkAB51Lbgor6SW8aE4S3zuQ"
+    },
+    {
+      "id": "sydney",
+      "name": "Sydney Harbour",
+      "place": "New South Wales",
+      "country": "AU",
+      "lat": -33.857,
+      "lon": 151.214,
+      "video": "5uZa3-RMFos",
+      "channel": "UCLav_kTu9PmAEChvGyrPbhQ"
+    },
+    {
+      "id": "nelson",
+      "name": "Tasman Bay",
+      "place": "Nelson",
+      "country": "NZ",
+      "lat": -41.27,
+      "lon": 173.28,
+      "video": "gfJ4wIhnULQ",
+      "channel": "UCu8iqjezmCQJC0K2csGS7Yg"
+    },
+    {
+      "id": "beach-haven",
+      "name": "Beach Haven",
+      "place": "Auckland",
+      "country": "NZ",
+      "lat": -36.79,
+      "lon": 174.69,
+      "video": "YEsn3KEOd8c",
+      "channel": "UCUoOsS2eeqnFSUvA3PpSOlQ"
+    },
+    {
+      "id": "raglan",
+      "name": "Raglan Bar",
+      "place": "Waikato",
+      "country": "NZ",
+      "lat": -37.8,
+      "lon": 174.87,
+      "video": "eOnZBBVqwb0",
+      "channel": "UCqR6Fd9jS7RKKw9SWCR3HDw"
+    }
+  ]
+}

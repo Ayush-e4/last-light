@@ -1,13 +1,15 @@
 /**
  * Puts a live globe on a canvas: sizes it, spins it under the pointer and arrow keys, keeps the
- * sun in its real place, and fades the Earth's imagery in once it arrives. Draws only when
- * something changed, so an idle globe costs nothing.
+ * sun in its real place, marks the cams and lets you pick one, and fades the Earth's imagery in
+ * once it arrives. Draws only when something changed, so an idle globe costs nothing.
  */
 import { subsolarPoint, wrapLongitude } from '@/sun';
+import { placeAt } from './hit';
+import { attachInput } from './input';
 import { GlobeRenderer, type Scene } from './renderer';
 import { Spin } from './spin';
 import { loadMap, mapUrl, mapWidth, type MapKind } from './textures';
-import { layout } from './view';
+import { layout, type View } from './view';
 
 export type GlobeState = 'loading' | 'ready' | 'imageless' | 'unsupported';
 
@@ -17,23 +19,31 @@ const OPENING_LAT = 18;
 const MAX_PIXEL_RATIO = 2;
 const FADE_TIME = 600;
 const SUN_REFRESH = 15_000;
-const KEY_STEP = 6;
-const KEY_TURNS: Record<string, [number, number]> = {
-  ArrowUp: [KEY_STEP, 0],
-  ArrowDown: [-KEY_STEP, 0],
-  ArrowLeft: [0, -KEY_STEP],
-  ArrowRight: [0, KEY_STEP],
-};
+/** How close (CSS pixels) a tap must land to a dot to pick it. */
+const MOUSE_REACH = 12;
+const TOUCH_REACH = 24;
 
-/** Mounts the globe on [canvas] and returns a function that tears it down. */
-export function mountGlobe(
-  canvas: HTMLCanvasElement,
-  onState: (state: GlobeState) => void,
-): () => void {
-  let renderer = createRenderer(canvas);
+export interface GlobeOptions {
+  /** The places to mark, in order; selections are indexes into this list. */
+  places: readonly { lat: number; lon: number }[];
+  onState(state: GlobeState): void;
+  /** A place was tapped (its index), or empty globe was (-1). */
+  onSelect(index: number): void;
+}
+
+export interface GlobeHandle {
+  /** Highlights the place at [index], or none for -1. */
+  select(index: number): void;
+  destroy(): void;
+}
+
+/** Mounts the globe on [canvas]. */
+export function mountGlobe(canvas: HTMLCanvasElement, options: GlobeOptions): GlobeHandle {
+  const { places, onState, onSelect } = options;
+  let renderer = createRenderer(canvas, places);
   if (!renderer) {
     onState('unsupported');
-    return () => {};
+    return { select: () => {}, destroy: () => {} };
   }
 
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -52,9 +62,12 @@ export function mountGlobe(
     sunLon: sun.lon,
     dayMix: 0,
     nightMix: 0,
+    pixelRatio: 1,
+    selected: -1,
   };
+  /** The same view in CSS pixels, for hit-testing pointer events. */
+  const view: View = { lat: spin.lat, lon: spin.lon, cx: 0, cy: 0, radius: 1 };
   const fades: Record<MapKind, number | null> = { day: null, night: null };
-  let cssRadius = 1;
   let frame = 0;
   let lastFrame = 0;
   let loads = new AbortController();
@@ -90,7 +103,10 @@ export function mountGlobe(
     const cssWidth = canvas.clientWidth || 1;
     const cssHeight = canvas.clientHeight || 1;
     const place = layout(cssWidth, cssHeight);
-    cssRadius = place.radius;
+    view.cx = place.cx;
+    view.cy = place.cy;
+    view.radius = place.radius;
+    scene.pixelRatio = ratio;
     scene.width = Math.max(1, Math.round(width));
     scene.height = Math.max(1, Math.round(height));
     scene.cx = place.cx * ratio;
@@ -132,25 +148,19 @@ export function mountGlobe(
   // Wait a frame so the first layout has sized the globe before choosing a map size.
   requestAnimationFrame(() => void loadMaps());
 
-  const onPointerDown = (event: PointerEvent) => {
-    if (!spin.press(event.pointerId, event.clientX, event.clientY, event.timeStamp)) return;
-    canvas.setPointerCapture(event.pointerId);
+  const pickAt = (x: number, y: number, reach: number) => {
+    view.lat = spin.lat;
+    view.lon = spin.lon;
+    return placeAt(view, places, x, y, reach);
   };
-  const onPointerMove = (event: PointerEvent) => {
-    const { pointerId, clientX, clientY, timeStamp } = event;
-    if (spin.move(pointerId, clientX, clientY, timeStamp, cssRadius)) request();
-  };
-  const onPointerUp = (event: PointerEvent) => {
-    spin.release(event.pointerId, event.timeStamp);
-    request();
-  };
-  const onKeyDown = (event: KeyboardEvent) => {
-    const turn = KEY_TURNS[event.key];
-    if (!turn) return;
-    event.preventDefault();
-    spin.nudge(turn[0], turn[1]);
-    request();
-  };
+  const detachInput = attachInput(canvas, spin, {
+    radius: () => view.radius,
+    changed: request,
+    tap(x, y, touch) {
+      onSelect(pickAt(x, y, touch ? TOUCH_REACH : MOUSE_REACH));
+    },
+    pickable: (x, y) => pickAt(x, y, MOUSE_REACH) >= 0,
+  });
   const sunTimer = window.setInterval(() => {
     const now = subsolarPoint(Date.now());
     scene.sunLat = now.lat;
@@ -165,7 +175,7 @@ export function mountGlobe(
     frame = 0;
   };
   const onContextRestored = () => {
-    renderer = createRenderer(canvas);
+    renderer = createRenderer(canvas, places);
     if (!renderer) return onState('unsupported');
     loads = new AbortController();
     scene.dayMix = 0;
@@ -174,35 +184,37 @@ export function mountGlobe(
     request();
   };
 
-  canvas.addEventListener('pointerdown', onPointerDown);
-  canvas.addEventListener('pointermove', onPointerMove);
-  canvas.addEventListener('pointerup', onPointerUp);
-  canvas.addEventListener('pointercancel', onPointerUp);
-  canvas.addEventListener('keydown', onKeyDown);
   canvas.addEventListener('webglcontextlost', onContextLost);
   canvas.addEventListener('webglcontextrestored', onContextRestored);
 
-  return () => {
-    loads.abort();
-    observer.disconnect();
-    window.clearInterval(sunTimer);
-    cancelAnimationFrame(frame);
-    canvas.removeEventListener('pointerdown', onPointerDown);
-    canvas.removeEventListener('pointermove', onPointerMove);
-    canvas.removeEventListener('pointerup', onPointerUp);
-    canvas.removeEventListener('pointercancel', onPointerUp);
-    canvas.removeEventListener('keydown', onKeyDown);
-    canvas.removeEventListener('webglcontextlost', onContextLost);
-    canvas.removeEventListener('webglcontextrestored', onContextRestored);
-    renderer?.dispose();
-    renderer = null;
+  return {
+    select(index) {
+      scene.selected = index;
+      request();
+    },
+    destroy() {
+      loads.abort();
+      observer.disconnect();
+      window.clearInterval(sunTimer);
+      cancelAnimationFrame(frame);
+      detachInput();
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
+      renderer?.dispose();
+      renderer = null;
+    },
   };
 }
 
 /** A renderer, or null if WebGL2 is missing or the shaders won't build on this GPU. */
-function createRenderer(canvas: HTMLCanvasElement): GlobeRenderer | null {
+function createRenderer(
+  canvas: HTMLCanvasElement,
+  places: GlobeOptions['places'],
+): GlobeRenderer | null {
   try {
-    return GlobeRenderer.create(canvas);
+    const renderer = GlobeRenderer.create(canvas);
+    renderer?.setPlaces(places);
+    return renderer;
   } catch (error) {
     console.warn('Last Light: falling back to a still globe.', error);
     return null;
