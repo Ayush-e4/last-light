@@ -1,5 +1,5 @@
-import { getTimes } from 'suncalc';
 import { describe, expect, it } from 'vitest';
+import { referenceDescent } from '@/test/ephemeris';
 import { between, seededRandom } from '@/test/random';
 import { GOLDEN_HIGH, GOLDEN_LOW, goldenProgress, inGoldenHour, nextGoldenHour } from './golden';
 import { solarElevation } from './position';
@@ -27,17 +27,19 @@ describe('goldenProgress', () => {
 });
 
 describe('nextGoldenHour', () => {
-  it('starts when an independent ephemeris says golden hour does', () => {
+  it('starts and ends when a precise ephemeris says the sun crosses +6° and -4°', () => {
     const random = seededRandom(99);
     for (let i = 0; i < 300; i++) {
-      const after = between(random, Date.UTC(2022, 0, 1), Date.UTC(2032, 0, 1));
+      const after = between(random, Date.UTC(1990, 0, 1), Date.UTC(2060, 0, 1));
       const lat = between(random, -55, 55);
       const lon = between(random, -180, 180);
       const window = nextGoldenHour(after, lat, lon);
       if (window === null) throw new Error(`no golden hour at ${lat}, ${lon}`);
-      const reference = getTimes(new Date(window.start), lat, lon).goldenHour;
-      if (reference === null) continue;
-      expect(Math.abs(window.start - reference.getTime())).toBeLessThan(MINUTE / 2);
+      const start = referenceDescent(window.start - 60 * MINUTE, lat, lon, GOLDEN_HIGH);
+      const end = referenceDescent(window.end - 60 * MINUTE, lat, lon, GOLDEN_LOW);
+      if (start === null || end === null) throw new Error(`no reference at ${lat}, ${lon}`);
+      expect(Math.abs(window.start - start)).toBeLessThan(25_000);
+      expect(Math.abs(window.end - end)).toBeLessThan(25_000);
     }
   });
 

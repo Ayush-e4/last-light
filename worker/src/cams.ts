@@ -26,6 +26,8 @@ export interface SunsetSky {
   mid: number;
   high: number;
   rain: number;
+  /** Low cloud on the sunward light path, percent. */
+  horizon: number;
 }
 
 interface Row {
@@ -40,6 +42,7 @@ interface Row {
   sky_mid: number | null;
   sky_high: number | null;
   sky_rain: number | null;
+  sky_horizon: number | null;
   sky_score: number | null;
 }
 
@@ -52,6 +55,7 @@ function sky(row: Row): SunsetSky | null {
     mid: row.sky_mid ?? 0,
     high: row.sky_high ?? 0,
     rain: row.sky_rain ?? 0,
+    horizon: row.sky_horizon ?? 0,
   };
 }
 
@@ -59,7 +63,7 @@ export async function listCamStates(db: Database): Promise<CamState[]> {
   const { results } = await db
     .prepare(
       `SELECT id, video, status, checked_at, live_at, timezone,
-         sky_at, sky_low, sky_mid, sky_high, sky_rain, sky_score
+         sky_at, sky_low, sky_mid, sky_high, sky_rain, sky_horizon, sky_score
        FROM cams ORDER BY lon, id`,
     )
     .all<Row>();

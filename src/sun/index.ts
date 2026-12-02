@@ -1,5 +1,7 @@
 export {
+  bearingTo,
   elevationFrom,
+  solarAzimuth,
   solarCoordinates,
   solarElevation,
   subsolarPoint,
