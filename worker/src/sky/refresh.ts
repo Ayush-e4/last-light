@@ -6,7 +6,7 @@ import { destination, LIGHT_PATH_KM } from '../../../src/sky/light';
 import { skyScore, type Sky } from '../../../src/sky/score';
 import { nextSunset, solarAzimuth } from '../../../src/sun';
 import type { Database } from '../database';
-import { fetchForecasts, skyAt } from './forecast';
+import { fetchForecasts, skyAt } from '../../../src/sky/forecast';
 
 const MINUTE = 60_000;
 /** Refresh at most this often; forecasts update hourly. */

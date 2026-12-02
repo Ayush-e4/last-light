@@ -1,5 +1,5 @@
 /** Cloud forecasts from Open-Meteo: one request for every cam, hourly, three days ahead. */
-import type { Layers } from '../../../src/sky/score';
+import type { Layers } from './score';
 
 const ENDPOINT = 'https://api.open-meteo.com/v1/forecast';
 const HOUR = 3_600_000;
