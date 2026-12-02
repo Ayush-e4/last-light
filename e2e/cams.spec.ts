@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('tapping a cam dot shows where it is and when its golden hour is', async ({ page }) => {
   await page.goto('/');
