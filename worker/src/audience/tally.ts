@@ -1,21 +1,12 @@
 /**
- * The audience protocol and counting, free of the Workers runtime so it can be tested anywhere.
- *
- * Browser to server: {"type":"watch","cam":"santa-monica"} (or "cam": null to stop).
- * Server to browser: {"type":"audience","total":1204,"cams":{"santa-monica":38}}.
- * Nothing about a viewer is kept beyond which cam their open socket is on.
+ * Reading watch requests and counting viewers, free of the Workers runtime so it can be tested
+ * anywhere (the messages are in src/audience/protocol.ts). Nothing about a viewer is kept
+ * beyond which cam their open socket is on.
  */
+import type { AudienceMessage } from '../../../src/audience/protocol';
 
 export interface Viewer {
   cam: string | null;
-}
-
-export interface AudienceMessage {
-  type: 'audience';
-  /** Everyone connected, whether or not they've picked a cam. */
-  total: number;
-  /** Viewers per cam; cams with nobody are left out. */
-  cams: Record<string, number>;
 }
 
 /** Longest message worth reading; a watch message is well under this. */

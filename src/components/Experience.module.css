@@ -9,3 +9,15 @@
   flex-direction: column;
   gap: 10px;
 }
+
+.total {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--night-raised) 80%, transparent);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
