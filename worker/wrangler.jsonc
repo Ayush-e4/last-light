@@ -17,6 +17,8 @@
   "vars": {
     // Comma-separated origins allowed to call the API from a browser.
     "ALLOWED_ORIGINS": "http://localhost:3000,http://127.0.0.1:3000,http://127.0.0.1:3100",
+    // "off" stops the cron calling YouTube and Open-Meteo (the e2e suite sets it).
+    "OUTBOUND": "on",
   },
   "dev": { "port": 8787, "ip": "127.0.0.1" },
 }

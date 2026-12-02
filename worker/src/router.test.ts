@@ -35,6 +35,8 @@ describe('GET /api/cams', () => {
       status: 'unknown',
       checkedAt: null,
       liveAt: null,
+      timezone: null,
+      sky: null,
     });
   });
 });

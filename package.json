@@ -21,7 +21,7 @@
     "test:e2e": "playwright test",
     "check": "npm run lines && npm run format:check && npm run lint && npm run typecheck && npm test",
     "lines": "node tools/check-lines.ts",
-    "worker:types": "wrangler types -c worker/wrangler.jsonc worker/worker-configuration.d.ts > /dev/null",
+    "worker:types": "wrangler types --strict-vars=false -c worker/wrangler.jsonc worker/worker-configuration.d.ts > /dev/null",
     "worker:migrate": "wrangler d1 migrations apply last-light --local -c worker/wrangler.jsonc",
     "worker:dev": "npm run worker:migrate && wrangler dev -c worker/wrangler.jsonc --test-scheduled"
   },
