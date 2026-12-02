@@ -35,15 +35,28 @@ function objectEnd(text: string, open: number): number {
   return -1;
 }
 
-/** The JSON object assigned to [name] in a page's inline script, if present. */
+/**
+ * The page data YouTube calls [name] (like ytInitialData), if present. Older pages assign it
+ * in an inline script; newer ones put it in a JSON script element (id yt-initial-data).
+ */
 function embeddedJson(html: string, name: string): unknown {
-  const start = html.indexOf(`var ${name} = {`);
-  if (start < 0) return null;
-  const open = html.indexOf('{', start);
-  const end = objectEnd(html, open);
-  if (end < 0) return null;
+  const assigned = html.indexOf(`var ${name} = {`);
+  if (assigned >= 0) {
+    const open = html.indexOf('{', assigned);
+    const end = objectEnd(html, open);
+    return end < 0 ? null : parse(html.slice(open, end));
+  }
+  const id = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+  const element = html.indexOf(`<script id="${id}" type="application/json"`);
+  if (element < 0) return null;
+  const open = html.indexOf('>', element) + 1;
+  const close = html.indexOf('</script>', open);
+  return close < 0 ? null : parse(html.slice(open, close));
+}
+
+function parse(json: string): unknown {
   try {
-    return JSON.parse(html.slice(open, end));
+    return JSON.parse(json);
   } catch {
     return null;
   }
@@ -92,7 +105,7 @@ export function parseWatchPage(html: string): VideoState {
   return embeddable === false ? { kind: 'blocked', title } : { kind: 'live', title };
 }
 
-/** The live streams listed on a channel's streams tab, in the order shown. */
+/** The live streams listed on a channel's streams tab (or a search page), in the order shown. */
 export function parseChannelStreams(html: string): LiveStream[] | null {
   const data = embeddedJson(html, 'ytInitialData');
   if (!data) return null;
@@ -116,11 +129,15 @@ export function parseChannelStreams(html: string): LiveStream[] | null {
       );
     }
   });
-  // Older layout: video renderers with a LIVE time-status overlay.
+  // Older layout (and search results): video renderers marked live by a time-status overlay
+  // or a "LIVE NOW" badge.
   each(data, 'videoRenderer', (renderer) => {
     let live = false;
     each(renderer, 'thumbnailOverlayTimeStatusRenderer', (overlay) => {
       if (field(overlay, 'style') === 'LIVE') live = true;
+    });
+    each(renderer, 'metadataBadgeRenderer', (badge) => {
+      if (field(badge, 'style') === 'BADGE_STYLE_TYPE_LIVE_NOW') live = true;
     });
     const runs = field(renderer, 'title', 'runs');
     const title = Array.isArray(runs)

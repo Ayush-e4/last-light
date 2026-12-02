@@ -49,3 +49,35 @@ describe('parseChannelStreams', () => {
     expect(parseChannelStreams(streamsPage([]))).toEqual([]);
   });
 });
+
+describe('pages in the newer layout', () => {
+  it('reads data from a JSON script element and live-now badges, as search results use', () => {
+    const data = {
+      contents: [
+        {
+          videoRenderer: {
+            videoId: 'aaaaaaaaaaa',
+            title: { runs: [{ text: 'Goa beach ' }, { text: 'live' }] },
+            badges: [{ metadataBadgeRenderer: { style: 'BADGE_STYLE_TYPE_LIVE_NOW' } }],
+          },
+        },
+        {
+          videoRenderer: {
+            videoId: 'bbbbbbbbbbb',
+            title: { runs: [{ text: 'Yesterday’s sunset' }] },
+            badges: [],
+          },
+        },
+      ],
+    };
+    const html = `<html><script id="yt-initial-data" type="application/json" nonce="x">${JSON.stringify(
+      data,
+    )}</script><script>var ytDataEl = 1;</script></html>`;
+    expect(parseChannelStreams(html)).toEqual([{ video: 'aaaaaaaaaaa', title: 'Goa beach live' }]);
+  });
+
+  it('is null when the element holds broken JSON', () => {
+    const html = '<script id="yt-initial-data" type="application/json">{"contents": [</script>';
+    expect(parseChannelStreams(html)).toBeNull();
+  });
+});
