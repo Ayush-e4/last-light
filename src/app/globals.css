@@ -1,0 +1,42 @@
+/* Night sky at the edge of dusk: deep blue ground, one warm accent for the sun. */
+:root {
+  --night: #070b14;
+  --night-raised: #0e1524;
+  --ink: #f3efe7;
+  --ink-muted: #a7a3b3;
+  --sun: #ffb347;
+  --sun-deep: #ff7a3d;
+
+  --font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
