@@ -9,6 +9,7 @@ import { CamCaption } from './CamCaption';
 import styles from './Experience.module.css';
 import { Globe } from './Globe';
 import { Player } from './Player';
+import { YourSunset } from './YourSunset';
 
 const NONE: ReadonlySet<string> = new Set();
 
@@ -42,6 +43,7 @@ export function Experience() {
   return (
     <>
       <Globe places={CAMS} selected={selected} focus={following} onSelect={setChosen} />
+      <YourSunset />
       {audience && audience.total > 0 && (
         <p className={styles.total} aria-live="polite">
           {audience.total.toLocaleString('en')} watching sunsets now
