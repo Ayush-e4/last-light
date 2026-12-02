@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { describeWatching } from '@/audience/protocol';
 import type { LiveCam } from '@/cams/live';
 import { describeSky, describeStatus, describeStream, localTime, sunStatus } from '@/cams/status';
 import styles from './CamCaption.module.css';
@@ -17,11 +18,13 @@ interface Props {
   following: boolean;
   /** Its stream wouldn't play just now. */
   unplayable: boolean;
+  /** People watching this cam now, including you; null until known. */
+  watching: number | null;
   /** Lets go of a hand-picked cam and goes back to following the sunset. */
   onClose(): void;
 }
 
-export function CamCaption({ cam, following, unplayable, onClose }: Props) {
+export function CamCaption({ cam, following, unplayable, watching, onClose }: Props) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -34,6 +37,7 @@ export function CamCaption({ cam, following, unplayable, onClose }: Props) {
     unplayable ? 'This stream won’t play right now' : describeStream(cam.status),
     localTime(now, cam.timezone),
     describeSky(cam.sky, now),
+    watching !== null && !unplayable ? describeWatching(watching) : null,
   ].filter(Boolean);
   return (
     <aside className={styles.caption} aria-live="polite" data-cam={cam.id} data-stream={cam.status}>

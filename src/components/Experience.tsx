@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import { useAudience } from '@/audience/useAudience';
 import { CAMS } from '@/cams/catalog';
 import { useFollow } from '@/cams/useFollow';
 import { useLiveCams } from '@/cams/useLiveCams';
@@ -36,10 +37,16 @@ export function Experience() {
   // changes and so never remounts it) point at the same cams.
   const cam = cams[selected];
   const playable = cam && !deadVideos.has(cam.video) ? cam.video : null;
+  const audience = useAudience(playable && cam ? cam.id : null);
 
   return (
     <>
       <Globe places={CAMS} selected={selected} focus={following} onSelect={setChosen} />
+      {audience && audience.total > 0 && (
+        <p className={styles.total} aria-live="polite">
+          {audience.total.toLocaleString('en')} watching sunsets now
+        </p>
+      )}
       {cam && (
         <div className={styles.dock}>
           <Player video={playable} onDead={onDead} />
@@ -48,6 +55,7 @@ export function Experience() {
             cam={cam}
             following={chosen < 0}
             unplayable={playable === null}
+            watching={audience ? (audience.cams[cam.id] ?? 0) : null}
             onClose={() => setChosen(-1)}
           />
         </div>

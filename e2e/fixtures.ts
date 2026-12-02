@@ -9,8 +9,9 @@ const FAKE_YOUTUBE = readFileSync(new URL('./fake-youtube.js', import.meta.url),
 
 export const test = base.extend<{ fakeYouTube: void }>({
   fakeYouTube: [
-    async ({ page }, use) => {
-      await page.route('https://www.youtube.com/iframe_api', (route) =>
+    // On the context, so every page a test opens gets it, not just the first.
+    async ({ context }, use) => {
+      await context.route('https://www.youtube.com/iframe_api', (route) =>
         route.fulfill({ contentType: 'text/javascript', body: FAKE_YOUTUBE }),
       );
       await use();
