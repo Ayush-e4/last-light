@@ -1,5 +1,6 @@
 /** The Last Light API on Cloudflare Workers: wires the runtime's bindings into the router. */
 import { CAMS } from '../../src/cams/catalog';
+export { AudienceRoom } from './audience/room';
 import { syncCatalogue } from './catalogue';
 import { parseOrigins } from './http';
 import { checkLiveness } from './liveness/check';
@@ -14,6 +15,8 @@ export default {
       catalogue: CAMS,
       cors: { origins: parseOrigins(env.ALLOWED_ORIGINS) },
       now: Date.now,
+      // One room for everyone for now; shard by cam if it ever gets crowded.
+      audience: (upgrade) => env.AUDIENCE.getByName('everyone').fetch(upgrade),
     });
   },
 

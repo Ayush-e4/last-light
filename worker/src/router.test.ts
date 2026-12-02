@@ -12,6 +12,7 @@ function deps(): Deps {
     catalogue: CAMS,
     cors: { origins: parseOrigins(SITE) },
     now: () => 1234,
+    audience: async () => new Response('room', { status: 200 }),
   };
 }
 
@@ -84,5 +85,23 @@ describe('errors', () => {
     console.error = original;
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ error: 'internal error' });
+  });
+});
+
+describe('GET /api/live', () => {
+  const upgrade = (origin?: string) =>
+    new Request('http://api.test/api/live', {
+      headers: { Upgrade: 'websocket', ...(origin ? { Origin: origin } : {}) },
+    });
+
+  it('hands WebSocket upgrades from the site to the audience room', async () => {
+    const response = await route(upgrade(SITE), deps());
+    expect(await response.text()).toBe('room');
+  });
+
+  it('refuses other origins and plain requests', async () => {
+    expect((await route(upgrade('https://evil.example'), deps())).status).toBe(403);
+    expect((await route(upgrade(), deps())).status).toBe(403);
+    expect((await route(get('/api/live', SITE), deps())).status).toBe(426);
   });
 });

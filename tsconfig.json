@@ -35,5 +35,10 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "worker/worker-configuration.d.ts", "worker/src/index.ts"]
+  "exclude": [
+    "node_modules",
+    "worker/worker-configuration.d.ts",
+    "worker/src/index.ts",
+    "worker/src/audience/room.ts"
+  ]
 }
