@@ -1,9 +1,4 @@
 .caption {
-  position: fixed;
-  left: 50%;
-  bottom: max(44px, calc(env(safe-area-inset-bottom) + 32px));
-  transform: translateX(-50%);
-  width: min(420px, calc(100% - 32px));
   display: grid;
   grid-template-columns: 1fr auto auto;
   align-items: center;

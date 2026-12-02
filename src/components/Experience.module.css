@@ -1,0 +1,11 @@
+/* The sunset and its caption, stacked at the bottom of the screen. */
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(44px, calc(env(safe-area-inset-bottom) + 32px));
+  transform: translateX(-50%);
+  width: min(420px, calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}

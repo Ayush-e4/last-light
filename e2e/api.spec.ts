@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import data from '../data/cams.json' with { type: 'json' };
 
 const API = 'http://127.0.0.1:8787';

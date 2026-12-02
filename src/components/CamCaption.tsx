@@ -15,11 +15,13 @@ interface Props {
   cam: LiveCam;
   /** Whether this is the sunset being followed (rather than one picked by hand). */
   following: boolean;
+  /** Its stream wouldn't play just now. */
+  unplayable: boolean;
   /** Lets go of a hand-picked cam and goes back to following the sunset. */
   onClose(): void;
 }
 
-export function CamCaption({ cam, following, onClose }: Props) {
+export function CamCaption({ cam, following, unplayable, onClose }: Props) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export function CamCaption({ cam, following, onClose }: Props) {
 
   const status = describeStatus(sunStatus(now, cam.lat, cam.lon), now);
   const details = [
-    describeStream(cam.status),
+    unplayable ? 'This stream won’t play right now' : describeStream(cam.status),
     localTime(now, cam.timezone),
     describeSky(cam.sky, now),
   ].filter(Boolean);

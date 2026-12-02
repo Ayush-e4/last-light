@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('the globe draws, loads the Earth and turns without errors', async ({ page }) => {
   const errors: string[] = [];
