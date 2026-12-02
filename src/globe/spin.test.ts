@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_TILT, Spin } from './spin';
+import { GLIDE_TIME, MAX_TILT, Spin } from './spin';
 
 const RADIUS = 200;
 
@@ -76,5 +76,49 @@ describe('Spin', () => {
     expect(spin.lon).toBeLessThan(0);
     spin.nudge(0, 6);
     expect(spin.coasting).toBe(false);
+  });
+});
+
+describe('Spin.glideTo', () => {
+  const run = (spin: Spin, ms: number) => {
+    for (let t = 0; t < ms; t += 16) spin.step(16);
+  };
+
+  it('arrives at the place, the short way round, easing in and out', () => {
+    const spin = new Spin(10, 170);
+    spin.glideTo(-20, -170);
+    expect(spin.gliding).toBe(true);
+    spin.step(16);
+    // Eased: barely moved after one frame, and eastward across the date line.
+    expect(spin.lon).toBeGreaterThan(170);
+    run(spin, GLIDE_TIME / 2);
+    expect(Math.abs(spin.lon)).toBeGreaterThan(175);
+    run(spin, GLIDE_TIME);
+    expect(spin.gliding).toBe(false);
+    expect(spin.lat).toBeCloseTo(-20, 6);
+    expect(spin.lon).toBeCloseTo(-170, 6);
+  });
+
+  it('jumps straight there when motion is reduced', () => {
+    const spin = new Spin(0, 0, false);
+    spin.glideTo(30, 100);
+    expect(spin.gliding).toBe(false);
+    expect([spin.lat, spin.lon]).toEqual([30, 100]);
+  });
+
+  it('gives way to a drag', () => {
+    const spin = new Spin(0, 0);
+    spin.glideTo(30, 100);
+    spin.step(100);
+    spin.press(1, 0, 0, 0);
+    expect(spin.gliding).toBe(false);
+    expect(spin.step(16)).toBe(false);
+  });
+
+  it('never tilts past the limit', () => {
+    const spin = new Spin(0, 0);
+    spin.glideTo(89, 0);
+    run(spin, GLIDE_TIME * 2);
+    expect(spin.lat).toBe(MAX_TILT);
   });
 });

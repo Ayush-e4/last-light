@@ -13,6 +13,17 @@ const REST_SPEED = 0.0004;
 const HOLD_TIME = 80;
 /** How far the globe tilts towards a pole; beyond this the view gets disorienting. */
 export const MAX_TILT = 75;
+/** How long a glide to a new place takes. */
+export const GLIDE_TIME = 1600;
+
+interface Glide {
+  fromLat: number;
+  fromLon: number;
+  dLat: number;
+  /** The short way round, so a glide never spins past half the globe. */
+  dLon: number;
+  elapsed: number;
+}
 
 export class Spin {
   lat: number;
@@ -23,6 +34,7 @@ export class Spin {
   private lastX = 0;
   private lastY = 0;
   private lastTime = 0;
+  private glide: Glide | null = null;
 
   constructor(
     lat: number,
@@ -39,6 +51,31 @@ export class Spin {
 
   get coasting(): boolean {
     return this.pointer === null && (this.latSpeed !== 0 || this.lonSpeed !== 0);
+  }
+
+  get gliding(): boolean {
+    return this.glide !== null;
+  }
+
+  /**
+   * Turns the globe smoothly to face ([lat], [lon]), or jumps there if the globe doesn't coast
+   * (reduced motion). Any drag or key press takes over from it.
+   */
+  glideTo(lat: number, lon: number): void {
+    this.stop();
+    const target = clampTilt(lat);
+    if (!this.coasts) {
+      this.lat = target;
+      this.lon = wrapLongitude(lon);
+      return;
+    }
+    this.glide = {
+      fromLat: this.lat,
+      fromLon: this.lon,
+      dLat: target - this.lat,
+      dLon: wrapLongitude(lon - this.lon),
+      elapsed: 0,
+    };
   }
 
   /** Starts a drag with [pointer] at ([x], [y]). Ignored while another pointer is dragging. */
@@ -84,14 +121,28 @@ export class Spin {
     this.turn(dLat, dLon);
   }
 
-  /** Advances a coasting globe by [elapsed] ms. Returns whether it moved. */
+  /** Advances a gliding or coasting globe by [elapsed] ms. Returns whether it moved. */
   step(elapsed: number): boolean {
+    if (this.glide) return this.stepGlide(elapsed);
     if (!this.coasting) return false;
     this.turn(this.latSpeed * elapsed, this.lonSpeed * elapsed);
     const decay = Math.exp(-elapsed / COAST_TIME);
     this.latSpeed *= decay;
     this.lonSpeed *= decay;
     if (Math.hypot(this.latSpeed, this.lonSpeed) < REST_SPEED) this.stop();
+    return true;
+  }
+
+  private stepGlide(elapsed: number): boolean {
+    const glide = this.glide;
+    if (!glide) return false;
+    glide.elapsed += elapsed;
+    const t = Math.min(1, glide.elapsed / GLIDE_TIME);
+    // Ease in and out, so it sets off and arrives gently.
+    const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+    this.lat = glide.fromLat + glide.dLat * eased;
+    this.lon = wrapLongitude(glide.fromLon + glide.dLon * eased);
+    if (t >= 1) this.glide = null;
     return true;
   }
 
@@ -105,6 +156,7 @@ export class Spin {
   private stop(): void {
     this.latSpeed = 0;
     this.lonSpeed = 0;
+    this.glide = null;
   }
 }
 
