@@ -1,34 +1,9 @@
 /** Reading the cams' live state for the API. */
 import type { Database } from './database';
 
-export type CamStatus = 'unknown' | 'live' | 'offline' | 'blocked';
+import type { CamState, CamStatus, SunsetSky } from '../../src/cams/api';
 
-/** What the site needs on top of the catalogue it already ships: is each cam up, and on which video. */
-export interface CamState {
-  id: string;
-  video: string;
-  status: CamStatus;
-  /** When the stream was last checked / last seen live, in ms since the epoch. */
-  checkedAt: number | null;
-  liveAt: number | null;
-  /** IANA time zone, once the first forecast has arrived. */
-  timezone: string | null;
-  /** The forecast sky at the cam's next (or just-passed) sunset. */
-  sky: SunsetSky | null;
-}
-
-export interface SunsetSky {
-  /** The sunset the forecast is for, ms since the epoch. */
-  at: number;
-  /** 0 (grey) to 1 (vivid). */
-  score: number;
-  low: number;
-  mid: number;
-  high: number;
-  rain: number;
-  /** Low cloud on the sunward light path, percent. */
-  horizon: number;
-}
+export type { CamState, CamStatus, SunsetSky };
 
 interface Row {
   id: string;

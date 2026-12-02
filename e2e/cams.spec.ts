@@ -32,3 +32,36 @@ test('tapping a cam dot shows where it is and when its golden hour is', async ({
   await caption.getByRole('button', { name: 'Close' }).click();
   await expect(caption).toBeHidden();
 });
+
+test('fills in live state from the API without holding up the page', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  const live = page.waitForResponse((response) => response.url().endsWith('/api/cams'));
+  await page.goto('/');
+  const response = await live;
+  expect(response.status()).toBe(200);
+  expect(response.headers()['access-control-allow-origin']).toBe('http://127.0.0.1:3100');
+  await expect(page.getByRole('img', { name: /The Earth/ })).toHaveAttribute(
+    'data-state',
+    'ready',
+    {
+      timeout: 15_000,
+    },
+  );
+  expect(errors).toEqual([]);
+});
+
+test('still works when the API is down', async ({ page }) => {
+  await page.route('**/api/cams', (route) => route.abort());
+  await page.goto('/');
+  await expect(page.getByRole('img', { name: /The Earth/ })).toHaveAttribute(
+    'data-state',
+    'ready',
+    {
+      timeout: 15_000,
+    },
+  );
+  await expect(page.getByRole('heading', { name: 'Last Light' })).toBeVisible();
+});
