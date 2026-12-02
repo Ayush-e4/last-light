@@ -7,3 +7,8 @@ inside it plays the sunset as it happens. When that sunset ends, Last Light glid
 one, so there is always a sunset playing.
 
 Work in progress. See [`docs/`](docs/) once it exists.
+
+## Credits
+
+Earth imagery: NASA Blue Marble and Earth at Night (public domain), resized to 2048 and 4096 px
+and encoded as AVIF.
