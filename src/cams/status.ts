@@ -1,7 +1,11 @@
 /** What the sun is doing at a cam right now, in words a caption can use. */
+import { skyLabel } from '@/sky/score';
 import { nextGoldenHour, nextSunset } from '@/sun';
+import type { CamStatus, SunsetSky } from './api';
 
 const MINUTE = 60_000;
+/** A forecast further than this from now is for some other sunset. */
+const SKY_RELEVANT = 18 * 60 * MINUTE;
 
 export type SunStatus =
   /** Golden hour, sun still up: it sets at [sunset]. */
@@ -43,4 +47,33 @@ export function describeStatus(status: SunStatus, now: number): string {
     case 'none':
       return 'No sunset here for now';
   }
+}
+
+/** "Sky looks vivid tonight", for a forecast that's for the coming (or just-passed) sunset. */
+export function describeSky(sky: SunsetSky | null, now: number): string | null {
+  if (!sky || Math.abs(sky.at - now) > SKY_RELEVANT) return null;
+  const label = skyLabel(sky.score);
+  return sky.at >= now ? `Sky forecast: ${label}` : `Sky was forecast ${label}`;
+}
+
+/** The time at the cam, like "6:42 pm", or null without a time zone. */
+export function localTime(now: number, timezone: string | null): string | null {
+  if (!timezone) return null;
+  try {
+    return new Intl.DateTimeFormat('en', {
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZone: timezone,
+    })
+      .format(now)
+      .toLowerCase();
+  } catch {
+    return null; // A zone this browser doesn't know.
+  }
+}
+
+export function describeStream(status: CamStatus): string | null {
+  if (status === 'live') return 'Live';
+  if (status === 'offline' || status === 'blocked') return 'Stream offline right now';
+  return null;
 }

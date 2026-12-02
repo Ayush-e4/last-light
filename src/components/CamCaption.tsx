@@ -1,17 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { Cam } from '@/cams/catalog';
-import { describeStatus, sunStatus } from '@/cams/status';
+import type { LiveCam } from '@/cams/live';
+import { describeSky, describeStatus, describeStream, localTime, sunStatus } from '@/cams/status';
 import styles from './CamCaption.module.css';
 
 const REFRESH = 30_000;
 
 /**
- * A small card for the picked cam: where it is and what the sun is doing there. Keyed by cam, so
- * picking another one starts it fresh.
+ * A small card for the picked cam: where it is, what the sun is doing there, whether the stream
+ * is up and how the sky looks. Keyed by cam, so picking another one starts it fresh.
  */
-export function CamCaption({ cam, onClose }: { cam: Cam; onClose(): void }) {
+export function CamCaption({ cam, onClose }: { cam: LiveCam; onClose(): void }) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -20,12 +20,18 @@ export function CamCaption({ cam, onClose }: { cam: Cam; onClose(): void }) {
   }, []);
 
   const status = describeStatus(sunStatus(now, cam.lat, cam.lon), now);
+  const details = [
+    describeStream(cam.status),
+    localTime(now, cam.timezone),
+    describeSky(cam.sky, now),
+  ].filter(Boolean);
   return (
-    <aside className={styles.caption} aria-live="polite" data-cam={cam.id}>
+    <aside className={styles.caption} aria-live="polite" data-cam={cam.id} data-stream={cam.status}>
       <div className={styles.text}>
         <h2 className={styles.name}>{cam.name}</h2>
         <p className={styles.place}>{cam.place}</p>
         <p className={styles.status}>{status}</p>
+        {details.length > 0 && <p className={styles.details}>{details.join(' · ')}</p>}
       </div>
       <a
         className={styles.watch}

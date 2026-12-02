@@ -26,7 +26,8 @@
 }
 
 .place,
-.status {
+.status,
+.details {
   margin: 2px 0 0;
   font-size: 0.85rem;
   color: var(--ink-muted);
@@ -34,6 +35,10 @@
 
 .status {
   color: var(--sun);
+}
+
+.details {
+  font-size: 0.8rem;
 }
 
 .watch {
