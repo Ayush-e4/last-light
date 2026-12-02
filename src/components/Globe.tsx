@@ -13,11 +13,13 @@ interface Props {
   places: readonly { lat: number; lon: number }[];
   /** Index into [places] of the highlighted one, or -1. */
   selected: number;
+  /** Index of a place to turn the globe to; the globe glides whenever it changes. */
+  focus: number;
   onSelect(index: number): void;
 }
 
 /** The full-screen globe. Everything heavy happens in [mountGlobe], outside React. */
-export function Globe({ places, selected, onSelect }: Props) {
+export function Globe({ places, selected, focus, onSelect }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const globe = useRef<GlobeHandle>(null);
   const select = useRef(onSelect);
@@ -44,6 +46,10 @@ export function Globe({ places, selected, onSelect }: Props) {
   useEffect(() => {
     globe.current?.select(selected);
   }, [selected]);
+
+  useEffect(() => {
+    if (focus >= 0) globe.current?.focus(focus);
+  }, [focus]);
 
   const note = NOTES[state];
   return (

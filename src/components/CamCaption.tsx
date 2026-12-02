@@ -11,7 +11,15 @@ const REFRESH = 30_000;
  * A small card for the picked cam: where it is, what the sun is doing there, whether the stream
  * is up and how the sky looks. Keyed by cam, so picking another one starts it fresh.
  */
-export function CamCaption({ cam, onClose }: { cam: LiveCam; onClose(): void }) {
+interface Props {
+  cam: LiveCam;
+  /** Whether this is the sunset being followed (rather than one picked by hand). */
+  following: boolean;
+  /** Lets go of a hand-picked cam and goes back to following the sunset. */
+  onClose(): void;
+}
+
+export function CamCaption({ cam, following, onClose }: Props) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -28,6 +36,7 @@ export function CamCaption({ cam, onClose }: { cam: LiveCam; onClose(): void }) 
   return (
     <aside className={styles.caption} aria-live="polite" data-cam={cam.id} data-stream={cam.status}>
       <div className={styles.text}>
+        {following && <p className={styles.badge}>Following the sunset</p>}
         <h2 className={styles.name}>{cam.name}</h2>
         <p className={styles.place}>{cam.place}</p>
         <p className={styles.status}>{status}</p>
@@ -41,9 +50,16 @@ export function CamCaption({ cam, onClose }: { cam: LiveCam; onClose(): void }) 
       >
         Watch live
       </a>
-      <button className={styles.close} type="button" onClick={onClose} aria-label="Close">
-        ×
-      </button>
+      {!following && (
+        <button
+          className={styles.close}
+          type="button"
+          onClick={onClose}
+          aria-label="Back to following the sunset"
+        >
+          ×
+        </button>
+      )}
     </aside>
   );
 }

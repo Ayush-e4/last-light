@@ -34,6 +34,8 @@ export interface GlobeOptions {
 export interface GlobeHandle {
   /** Highlights the place at [index], or none for -1. */
   select(index: number): void;
+  /** Turns the globe smoothly to face the place at [index]. */
+  focus(index: number): void;
   destroy(): void;
 }
 
@@ -43,7 +45,7 @@ export function mountGlobe(canvas: HTMLCanvasElement, options: GlobeOptions): Gl
   let renderer = createRenderer(canvas, places);
   if (!renderer) {
     onState('unsupported');
-    return { select: () => {}, destroy: () => {} };
+    return { select: () => {}, focus: () => {}, destroy: () => {} };
   }
 
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -82,8 +84,18 @@ export function mountGlobe(canvas: HTMLCanvasElement, options: GlobeOptions): Gl
     const dayFading = advanceFade('day', time);
     const nightFading = advanceFade('night', time);
     renderer?.draw(scene);
+    setMoving(moving);
     if (moving || dayFading || nightFading) request();
     else lastFrame = 0;
+  };
+  // Says on the canvas whether the globe is turning, for tests and styles; written only when
+  // it changes, never every frame.
+  let motion = '';
+  const setMoving = (moving: boolean) => {
+    const next = moving ? 'moving' : 'still';
+    if (next === motion) return;
+    motion = next;
+    canvas.dataset.motion = next;
   };
   const request = () => {
     if (!frame && renderer) frame = requestAnimationFrame(tick);
@@ -190,6 +202,12 @@ export function mountGlobe(canvas: HTMLCanvasElement, options: GlobeOptions): Gl
   return {
     select(index) {
       scene.selected = index;
+      request();
+    },
+    focus(index) {
+      const place = places[index];
+      if (!place) return;
+      spin.glideTo(place.lat, place.lon);
       request();
     },
     destroy() {

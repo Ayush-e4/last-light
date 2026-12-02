@@ -4,6 +4,8 @@ test('tapping a cam dot shows where it is and when its golden hour is', async ({
   await page.goto('/');
   const globe = page.getByRole('img', { name: /The Earth/ });
   await expect(globe).toHaveAttribute('data-state', 'ready', { timeout: 15_000 });
+  // It glides to the sunset it's following first; wait until it settles before aiming.
+  await expect(globe).toHaveAttribute('data-motion', 'still');
 
   // Hover across the globe until the cursor says there's a dot underneath.
   const spot = await globe.evaluate((canvas) => {
@@ -29,8 +31,16 @@ test('tapping a cam dot shows where it is and when its golden hour is', async ({
     /youtube\.com\/watch\?v=[\w-]{11}$/,
   );
 
-  await caption.getByRole('button', { name: 'Close' }).click();
-  await expect(caption).toBeHidden();
+  await caption.getByRole('button', { name: 'Back to following the sunset' }).click();
+  await expect(caption).toContainText('Following the sunset');
+  await expect(caption.getByRole('button')).toHaveCount(0);
+});
+
+test('opens on a sunset happening now, or the next one to come', async ({ page }) => {
+  await page.goto('/');
+  const caption = page.getByRole('complementary');
+  await expect(caption).toContainText('Following the sunset');
+  await expect(caption).toContainText(/Golden hour now|Afterglow|Golden hour in/);
 });
 
 test('fills in live state from the API without holding up the page', async ({ page }) => {
