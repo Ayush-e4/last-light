@@ -103,3 +103,23 @@ export function elevationFrom(sun: SubsolarPoint, lat: number, lon: number): num
     Math.sin(phi) * Math.sin(delta) + Math.cos(phi) * Math.cos(delta) * Math.cos(hourAngle);
   return Math.asin(Math.min(1, Math.max(-1, sinElevation))) / DEG;
 }
+
+/**
+ * The sun's azimuth at [lat], [lon], at [time]: degrees clockwise from true north (90 is due
+ * east, 270 due west). The sun lies along the great circle towards the subsolar point, so this
+ * is that circle's initial bearing.
+ */
+export function solarAzimuth(time: number, lat: number, lon: number): number {
+  return bearingTo(lat, lon, subsolarPoint(time));
+}
+
+/** Initial great-circle bearing from [lat], [lon] towards [to], clockwise from north. */
+export function bearingTo(lat: number, lon: number, to: SubsolarPoint): number {
+  const phi1 = lat * DEG;
+  const phi2 = to.lat * DEG;
+  const deltaLambda = (to.lon - lon) * DEG;
+  const y = Math.sin(deltaLambda) * Math.cos(phi2);
+  const x =
+    Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLambda);
+  return wrap360(Math.atan2(y, x) / DEG);
+}

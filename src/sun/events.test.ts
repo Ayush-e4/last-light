@@ -1,5 +1,5 @@
-import { getTimes } from 'suncalc';
 import { describe, expect, it } from 'vitest';
+import { referenceSunset } from '@/test/ephemeris';
 import { between, seededRandom } from '@/test/random';
 import { nextCrossing, nextSunset, solarNoon, SUNSET_ELEVATION } from './events';
 import { solarElevation } from './position';
@@ -12,19 +12,19 @@ const TROMSO = { lat: 69.65, lon: 18.96 };
 const MUMBAI = { lat: 19.08, lon: 72.88 };
 
 describe('nextSunset', () => {
-  it('agrees with an independent ephemeris to within half a minute', () => {
+  it('agrees with a precise ephemeris to within 20 seconds, 1990 to 2060', () => {
     const random = seededRandom(42);
     let checked = 0;
     for (let i = 0; i < 1_000; i++) {
-      const after = between(random, Date.UTC(2020, 0, 1), Date.UTC(2035, 0, 1));
-      const lat = between(random, -60, 60);
+      const after = between(random, Date.UTC(1990, 0, 1), Date.UTC(2060, 0, 1));
+      const lat = between(random, -65, 65);
       const lon = between(random, -180, 180);
       const sunset = nextSunset(after, lat, lon);
       expect(sunset).not.toBeNull();
       if (sunset === null) continue;
-      const reference = getTimes(new Date(sunset), lat, lon).sunset;
+      const reference = referenceSunset(after, lat, lon);
       if (reference === null) continue;
-      expect(Math.abs(sunset - reference.getTime())).toBeLessThan(MINUTE / 2);
+      expect(Math.abs(sunset - reference)).toBeLessThan(20_000);
       checked++;
     }
     expect(checked).toBeGreaterThan(900);

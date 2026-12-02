@@ -1,5 +1,5 @@
 /** Cloud forecasts from Open-Meteo: one request for every cam, hourly, three days ahead. */
-import type { Sky } from '../../../src/sky/score';
+import type { Layers } from '../../../src/sky/score';
 
 const ENDPOINT = 'https://api.open-meteo.com/v1/forecast';
 const HOUR = 3_600_000;
@@ -9,7 +9,7 @@ export interface Forecast {
   timezone: string;
   /** Hour starts, ms since the epoch, with the sky in each hour. */
   times: number[];
-  skies: Sky[];
+  skies: Layers[];
 }
 
 interface Hourly {
@@ -70,7 +70,7 @@ export async function fetchForecasts(
 }
 
 /** The sky at [time], blending the two hours around it, or null outside the forecast. */
-export function skyAt(forecast: Forecast, time: number): Sky | null {
+export function skyAt(forecast: Forecast, time: number): Layers | null {
   const { times, skies } = forecast;
   const first = times[0];
   if (first === undefined || time < first) return null;
