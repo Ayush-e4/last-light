@@ -1,7 +1,8 @@
 /**
  * The API's routes, independent of the Workers runtime so they can be tested anywhere:
  *   GET /api/health  liveness probe
- *   GET /api/cams    each cam's current video and live status
+ *   GET /api/cams    each cam's current video, live status and sunset sky
+ *   GET /api/live    WebSocket: how many people are watching, in all and per cam
  */
 import type { Cam } from '../../src/cams/catalog';
 import { listCamStates } from './cams';
@@ -14,6 +15,8 @@ export interface Deps {
   catalogue: readonly Cam[];
   cors: Cors;
   now(): number;
+  /** Hands a WebSocket upgrade to the audience room. */
+  audience(request: Request): Promise<Response>;
 }
 
 /** Browsers and the edge may reuse a cams answer for a minute, and serve it stale for five. */
@@ -30,6 +33,17 @@ export async function route(request: Request, deps: Deps): Promise<Response> {
     switch (pathname) {
       case '/api/health':
         return json(request, deps.cors, { ok: true });
+      case '/api/live': {
+        if (request.headers.get('Upgrade') !== 'websocket') {
+          return json(request, deps.cors, { error: 'expected a WebSocket' }, { status: 426 });
+        }
+        // Browsers always send Origin on WebSocket upgrades; only the site may connect.
+        const origin = request.headers.get('Origin');
+        if (!origin || !deps.cors.origins.has(origin)) {
+          return json(request, deps.cors, { error: 'origin not allowed' }, { status: 403 });
+        }
+        return await deps.audience(request);
+      }
       case '/api/cams': {
         await syncCatalogue(deps.db, deps.catalogue);
         const cams = await listCamStates(deps.db);
