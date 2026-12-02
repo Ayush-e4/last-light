@@ -20,9 +20,19 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },
   ],
-  webServer: {
-    command: `npm run start -- --port ${port} --hostname 127.0.0.1`,
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: `npm run start -- --port ${port} --hostname 127.0.0.1`,
+      url: baseURL,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      // The API, on the Workers runtime with a local D1 database.
+      command: 'npm run worker:dev',
+      url: 'http://127.0.0.1:8787/api/health',
+      env: { WRANGLER_SEND_METRICS: 'false' },
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
 });
